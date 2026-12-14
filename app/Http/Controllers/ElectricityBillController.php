@@ -108,22 +108,10 @@ public function preview(string $filename)
 {
     $path = 'bills/' . basename($filename);
 
-    if (!\Illuminate\Support\Facades\Storage::disk('local')->exists($path)) {
-        abort(404);
-    }
-
-    $mimeType = \Illuminate\Support\Facades\Storage::disk('local')->mimeType($path);
-
-    if (!in_array($mimeType, ['application/pdf', 'image/jpeg', 'image/png'])) {
-        abort(404);
-    }
-
-    return response()->file(
-        \Illuminate\Support\Facades\Storage::disk('local')->path($path),
-        [
-            'Content-Type' => $mimeType,
-            'Content-Disposition' => 'inline',
-        ]
-    );
+    return response()->json([
+        'exists' => \Illuminate\Support\Facades\Storage::disk('local')->exists($path),
+        'mimeType' => \Illuminate\Support\Facades\Storage::disk('local')->mimeType($path),
+        'path' => $path,
+    ]);
 }
 }
