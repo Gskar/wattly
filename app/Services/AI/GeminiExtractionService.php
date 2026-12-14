@@ -4,6 +4,7 @@ namespace App\Services\AI;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 class GeminiExtractionService
@@ -17,11 +18,6 @@ class GeminiExtractionService
         $mimeType = Storage::disk('local')->mimeType($filePath);
 
         $base64 = base64_encode($file);
-
-        /*
-         * FIRST REQUEST:
-         * Extract the five fields without coordinates.
-         */
 
         $prompt = <<<'PROMPT'
 Analyze this Greek electricity bill and extract the following information:
@@ -84,13 +80,17 @@ PROMPT;
             ?? null;
 
         if (!$text) {
-            throw new RuntimeException('Gemini returned an empty extraction response.');
+            throw new RuntimeException(
+                'Gemini returned an empty extraction response.'
+            );
         }
 
         $parsed = json_decode($text, true);
 
         if (!is_array($parsed)) {
-            throw new RuntimeException('Invalid JSON returned by Gemini extraction.');
+            throw new RuntimeException(
+                'Invalid JSON returned by Gemini extraction.'
+            );
         }
 
         $fields = [
@@ -122,121 +122,14 @@ PROMPT;
             }
         }
 
-        /*
-         * SECOND REQUEST:
-         * Extract coordinates using the already extracted values.
-         */
-
-        $coordinatesPrompt = <<<'PROMPT'
-Analyze the Greek electricity bill image or PDF.
-
-The following values have already been extracted from this document:
-
-PROMPT;
-
-        $coordinatesPrompt .= json_encode(
-            $data,
-            JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT
-        );
-
-        $coordinatesPrompt .= <<<'PROMPT'
-
-For each field, locate the exact position of its value in the document.
-
-Return a bounding box for each field:
-- page: Page number, starting from 1.
-- x: Left coordinate.
-- y: Top coordinate.
-- width: Width of the bounding box.
-- height: Height of the bounding box.
-
-Important instructions:
-- Coordinates must be normalized from 0 to 1000 relative to the entire page.
-- The bounding box must cover the exact value, not its label.
-- Identify the correct page for each field.
-- Match the supplied value with the corresponding text in the document.
-- Do not invent coordinates.
-- If a value cannot be located clearly, return null for its coordinates.
-- If a field value is null or empty, return null for its coordinates.
-PROMPT;
-
-        $coordinatesResponse = $this->sendRequest(
-            $apiKey,
-            $model,
-            $coordinatesPrompt,
-            $mimeType,
-            $base64,
-            $this->coordinatesSchema()
-        );
-
-        $coordinatesResult = $coordinatesResponse->json();
-
-        $coordinatesText = $coordinatesResult['candidates'][0]['content']['parts'][0]['text']
-            ?? null;
-
-        if (!$coordinatesText) {
-            throw new RuntimeException('Gemini returned an empty coordinates response.');
-        }
-
-        $coordinatesParsed = json_decode($coordinatesText, true);
-        
-
-        if (!is_array($coordinatesParsed)) {
-            throw new RuntimeException('Invalid JSON returned by Gemini coordinates extraction.');
-        }
-
-        $coordinates = [];
-
-        foreach ($fields as $field) {
-            $box = $coordinatesParsed[$field] ?? null;
-
-            if (
-                $data[$field] !== null
-                && $data[$field] !== ''
-                && is_array($box)
-                && isset(
-                    $box['page'],
-                    $box['x'],
-                    $box['y'],
-                    $box['width'],
-                    $box['height']
-                )
-                && $box['page'] >= 1
-                && $box['x'] >= 0
-                && $box['x'] <= 1000
-                && $box['y'] >= 0
-                && $box['y'] <= 1000
-                && $box['width'] > 0
-                && $box['height'] > 0
-                && ($box['x'] + $box['width']) <= 1000
-                && ($box['y'] + $box['height']) <= 1000
-            ) {
-                $coordinates[$field] = [
-                    'page' => (int) $box['page'],
-                    'x' => (int) $box['x'],
-                    'y' => (int) $box['y'],
-                    'width' => (int) $box['width'],
-                    'height' => (int) $box['height'],
-                ];
-            } else {
-                $coordinates[$field] = null;
-            }
-        }
-
         $responseTime = (hrtime(true) - $startTime) / 1_000_000;
 
-        $inputTokens =
-            ($result['usageMetadata']['promptTokenCount'] ?? 0)
-            + ($coordinatesResult['usageMetadata']['promptTokenCount'] ?? 0);
-
-        $outputTokens =
-            ($result['usageMetadata']['candidatesTokenCount'] ?? 0)
-            + ($coordinatesResult['usageMetadata']['candidatesTokenCount'] ?? 0);
+        $inputTokens = $result['usageMetadata']['promptTokenCount'] ?? 0;
+        $outputTokens = $result['usageMetadata']['candidatesTokenCount'] ?? 0;
 
         return [
             'data' => $data,
             'confidence' => $confidence,
-            'coordinates' => $coordinates,
             'usage' => [
                 'response_time_ms' => round($responseTime, 2),
                 'input_tokens' => $inputTokens,
@@ -278,15 +171,15 @@ PROMPT;
             );
 
         if ($response->failed()) {
-    \Illuminate\Support\Facades\Log::error('Gemini API request failed', [
-        'status' => $response->status(),
-        'response' => $response->body(),
-    ]);
+            Log::error('Gemini API request failed', [
+                'status' => $response->status(),
+                'response' => $response->body(),
+            ]);
 
-    throw new RuntimeException(
-        'Gemini API error: ' . $response->body()
-    );
-}
+            throw new RuntimeException(
+                'Gemini API error: ' . $response->body()
+            );
+        }
 
         return $response;
     }
@@ -360,59 +253,6 @@ PROMPT;
                 'supply_number',
                 'supply_number_evidence',
                 'confidence',
-            ],
-        ];
-    }
-
-    private function coordinatesSchema(): array
-    {
-        return [
-            'type' => 'OBJECT',
-            'properties' => [
-                'full_name' => $this->coordinateSchema(),
-                'address' => $this->coordinateSchema(),
-                'postal_code' => $this->coordinateSchema(),
-                'city' => $this->coordinateSchema(),
-                'supply_number' => $this->coordinateSchema(),
-            ],
-            'required' => [
-                'full_name',
-                'address',
-                'postal_code',
-                'city',
-                'supply_number',
-            ],
-        ];
-    }
-
-    private function coordinateSchema(): array
-    {
-        return [
-            'type' => 'OBJECT',
-            'nullable' => true,
-            'properties' => [
-                'page' => [
-                    'type' => 'INTEGER',
-                ],
-                'x' => [
-                    'type' => 'INTEGER',
-                ],
-                'y' => [
-                    'type' => 'INTEGER',
-                ],
-                'width' => [
-                    'type' => 'INTEGER',
-                ],
-                'height' => [
-                    'type' => 'INTEGER',
-                ],
-            ],
-            'required' => [
-                'page',
-                'x',
-                'y',
-                'width',
-                'height',
             ],
         ];
     }

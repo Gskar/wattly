@@ -106,12 +106,6 @@
                             class="max-w-full max-h-full object-contain rounded-lg border dark:border-gray-700"
                         >
 
-                        <!-- <div
-                            id="imageHighlight"
-                            class="hidden absolute pointer-events-none border-2 border-red-500 bg-yellow-300/30 rounded-sm"
-                            style="z-index: 5;"
-                        ></div> -->
-
                         <div
                             id="imageMagnifier"
                             class="hidden absolute pointer-events-none rounded-full border-2 border-white shadow-lg"
@@ -265,7 +259,6 @@
             applyTheme(currentTheme);
         });
 
-        const fieldCoordinates = @json($coordinates);
         const previewUrl = @json(route('bills.preview', basename($filePath)));
         const mimeType = @json($mimeType);
 
@@ -316,147 +309,6 @@
                 previewToggleArrow.innerHTML = '<i class="fa-solid fa-eye"></i>';
             }
         });
-
-        // PDF field highlighting
-        // function highlightPdfField(fieldName) {
-        //     if (mimeType !== 'application/pdf') {
-        //         return;
-        //     }
-
-        //     const coordinate = fieldCoordinates?.[fieldName];
-
-        //     if (
-        //         !coordinate ||
-        //         coordinate.page == null ||
-        //         coordinate.x == null ||
-        //         coordinate.y == null ||
-        //         coordinate.width == null ||
-        //         coordinate.height == null
-        //     ) {
-        //         return;
-        //     }
-
-        //     const pdfContainer = document.getElementById('pdfPreviewContainer');
-
-        //     // Hide all existing highlights
-        //     pdfContainer.querySelectorAll('[data-pdf-highlight]').forEach(overlay => {
-        //         overlay.classList.add('hidden');
-        //     });
-
-        //     const pageWrapper = pdfContainer.querySelector(
-        //         `[data-page="${coordinate.page}"]`
-        //     );
-
-        //     if (!pageWrapper) {
-        //         return;
-        //     }
-
-        //     let overlay = pageWrapper.querySelector('[data-pdf-highlight]');
-
-        //     // Create the overlay if it does not exist
-        //     if (!overlay) {
-        //         overlay = document.createElement('div');
-        //         overlay.dataset.pdfHighlight = 'true';
-
-        //         overlay.className = 'absolute inset-0 pointer-events-none hidden';
-
-        //         const rectangle = document.createElement('div');
-        //         rectangle.dataset.highlightRectangle = 'true';
-
-        //         rectangle.className = 'absolute border-2 border-red-500 bg-yellow-300/30 rounded-sm';
-
-        //         overlay.appendChild(rectangle);
-        //         pageWrapper.appendChild(overlay);
-        //     }
-
-        //     const rectangle = overlay.querySelector('[data-highlight-rectangle]');
-
-        //     // Coordinates are normalized from 0 to 1000
-        //     // Add padding around the detected coordinates
-        //     const horizontalPadding = 3;
-        //     const verticalPadding = 1;
-
-        //     rectangle.style.left = `${Math.max(0, coordinate.x / 10 - horizontalPadding)}%`;
-        //     rectangle.style.top = `${Math.max(0, coordinate.y / 10 - verticalPadding)}%`;
-        //     rectangle.style.width = `${Math.min(100 - (coordinate.x / 10 - horizontalPadding), coordinate.width / 10 + horizontalPadding * 2)}%`;
-        //     rectangle.style.height = `${Math.min(100 - (coordinate.y / 10 - verticalPadding), coordinate.height / 10 + verticalPadding * 2)}%`;
-
-        //     overlay.classList.remove('hidden');
-
-        //     // Scroll to the corresponding PDF page
-        //     const containerRect = pdfContainer.getBoundingClientRect();
-        //     const pageRect = pageWrapper.getBoundingClientRect();
-
-        //     const scrollPosition =
-        //         pageRect.top - containerRect.top + pdfContainer.scrollTop;
-
-        //     pdfContainer.scrollTo({
-        //         top: scrollPosition - 20,
-        //         behavior: 'smooth'
-        //     });
-        // }
-
-        // Image field highlighting
-        // function highlightImageField(fieldName) {
-        //     if (mimeType === 'application/pdf') {
-        //         return;
-        //     }
-
-        //     const coordinate = fieldCoordinates?.[fieldName];
-
-        //     const imageContainer = document.getElementById('imagePreviewContainer');
-        //     const previewImage = document.getElementById('previewImage');
-        //     const highlight = document.getElementById('imageHighlight');
-
-        //     if (!coordinate || !imageContainer || !previewImage || !highlight) {
-        //         return;
-        //     }
-
-        //     if (
-        //         coordinate.x == null ||
-        //         coordinate.y == null ||
-        //         coordinate.width == null ||
-        //         coordinate.height == null
-        //     ) {
-        //         highlight.classList.add('hidden');
-        //         return;
-        //     }
-
-        //     if (!previewImage.complete || !previewImage.naturalWidth) {
-        //         return;
-        //     }
-
-        //     const imageRect = previewImage.getBoundingClientRect();
-        //     const containerRect = imageContainer.getBoundingClientRect();
-
-        //     const horizontalPadding = 3;
-        //     const verticalPadding = 1;
-
-        //     const x = coordinate.x / 1000;
-        //     const y = coordinate.y / 1000;
-        //     const width = coordinate.width / 1000;
-        //     const height = coordinate.height / 1000;
-
-        //     const left = Math.max(0, x - horizontalPadding / 100);
-        //     const top = Math.max(0, y - verticalPadding / 100);
-
-        //     const right = Math.min(1, x + width + horizontalPadding / 100);
-        //     const bottom = Math.min(1, y + height + verticalPadding / 100);
-
-        //     highlight.style.left =
-        //         `${imageRect.left - containerRect.left + left * imageRect.width}px`;
-
-        //     highlight.style.top =
-        //         `${imageRect.top - containerRect.top + top * imageRect.height}px`;
-
-        //     highlight.style.width =
-        //         `${(right - left) * imageRect.width}px`;
-
-        //     highlight.style.height =
-        //         `${(bottom - top) * imageRect.height}px`;
-
-        //     highlight.classList.remove('hidden');
-        // }
 
         // Image magnifier
         const imageContainer = document.getElementById('imagePreviewContainer');
@@ -516,42 +368,6 @@
 
         const fields = document.querySelectorAll('[data-validation-field]');
         const submitButton = document.getElementById('submitButton');
-
-        // Activate PDF or image highlight when a field is selected
-        // fields.forEach(field => {
-        //     field.addEventListener('focus', () => {
-        //         if (mimeType === 'application/pdf') {
-        //             highlightPdfField(field.name);
-        //         } else {
-        //             highlightImageField(field.name);
-        //         }
-        //     });
-        // });
-
-        // PDF zoom controls
-        let pdfZoom = 1;
-
-        const zoomPercentage = document.getElementById('zoomPercentage');
-
-        function updateZoom() {
-            window.setPdfZoom(pdfZoom);
-            zoomPercentage.textContent = `${Math.round(pdfZoom * 100)}%`;
-        }
-
-        document.getElementById('zoomIn')?.addEventListener('click', () => {
-            pdfZoom = Math.min(3, pdfZoom + 0.25);
-            updateZoom();
-        });
-
-        document.getElementById('zoomOut')?.addEventListener('click', () => {
-            pdfZoom = Math.max(0.5, pdfZoom - 0.25);
-            updateZoom();
-        });
-
-        document.getElementById('zoomReset')?.addEventListener('click', () => {
-            pdfZoom = 1;
-            updateZoom();
-        });
 
         function updateSubmitButton() {
             const uploadArrow = document.getElementById('uploadArrow');

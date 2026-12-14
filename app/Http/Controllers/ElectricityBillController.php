@@ -87,8 +87,7 @@ class ElectricityBillController extends Controller
                 'confidence' => $result['confidence'],
                 'usage' => $result['usage'],
                 'filePath' => $path,
-                'mimeType' => $mimeType,
-                'coordinates' => $result['coordinates'],
+                'mimeType' => $mimeType
             ]);
 
         } catch (\Throwable $e) {
