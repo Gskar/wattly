@@ -126,8 +126,13 @@ public function preview(string $filename)
         'path' => $path,
     ]);
 
-    return response($storage->get($path), 200)
-        ->header('Content-Type', $mimeType)
-        ->header('Content-Disposition', 'inline');
+    return response()->file(
+    $storage->path($path),
+    [
+        'Content-Type' => $mimeType,
+        'Content-Disposition' => 'inline',
+        'X-Content-Type-Options' => 'nosniff',
+    ]
+);
 }
 }
