@@ -278,10 +278,15 @@ PROMPT;
             );
 
         if ($response->failed()) {
-            throw new RuntimeException(
-                'Gemini API error: ' . $response->body()
-            );
-        }
+    \Illuminate\Support\Facades\Log::error('Gemini API request failed', [
+        'status' => $response->status(),
+        'response' => $response->body(),
+    ]);
+
+    throw new RuntimeException(
+        'Gemini API error: ' . $response->body()
+    );
+}
 
         return $response;
     }
