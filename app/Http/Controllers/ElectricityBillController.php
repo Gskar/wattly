@@ -126,12 +126,16 @@ public function preview(string $filename)
         'path' => $path,
     ]);
 
-    return response()->file(
-    $storage->path($path),
+    return response()->stream(
+    function () use ($storage, $path) {
+        echo $storage->get($path);
+    },
+    200,
     [
         'Content-Type' => $mimeType,
         'Content-Disposition' => 'inline',
         'X-Content-Type-Options' => 'nosniff',
+        'Cache-Control' => 'no-store',
     ]
 );
 }
