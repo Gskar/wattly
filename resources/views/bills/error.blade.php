@@ -42,13 +42,7 @@
                 Παρουσιάστηκε προσωρινό πρόβλημα κατά την επεξεργασία του λογαριασμού σας.
                 Παρακαλούμε δοκιμάστε ξανά σε λίγο.
             </p>
-
-            @if(isset($debugError))
-    <div class="mt-4 p-3 bg-red-100 text-red-800 rounded-lg text-left text-sm break-words">
-        <strong>Debug error:</strong>
-        <p>{{ $debugError }}</p>
-    </div>
-@endif
+            
 
             <small class="italic mb-2 text-gray-600 dark:text-gray-400 block">
                 Το free plan του Gemini εμφανίζει αυξημένο φόρτο request

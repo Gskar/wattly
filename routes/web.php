@@ -3,12 +3,6 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ElectricityBillController;
 
-// Route::view('/', 'welcome')->name('home');
-// Route::view('bills', 'bills')->name('bills');
-
-
-
-
 Route::get('/', [ElectricityBillController::class, 'index'])
     ->name('bills.index');
 

@@ -135,7 +135,7 @@ public function preview(string $filename)
     )->headers->get('Content-Type'),
 ]);
 
-    return response()->stream(
+    $response = response()->stream(
     function () use ($storage, $path) {
         echo $storage->get($path);
     },
@@ -147,5 +147,11 @@ public function preview(string $filename)
         'Cache-Control' => 'no-store',
     ]
 );
+
+\Illuminate\Support\Facades\Log::info('Actual preview response headers', [
+    'headers' => $response->headers->all(),
+]);
+
+return $response;
 }
 }
