@@ -108,10 +108,20 @@ public function preview(string $filename)
 {
     $path = 'bills/' . basename($filename);
 
-    return response()->json([
-        'exists' => \Illuminate\Support\Facades\Storage::disk('local')->exists($path),
-        'mimeType' => \Illuminate\Support\Facades\Storage::disk('local')->mimeType($path),
-        'path' => $path,
-    ]);
+    $storage = \Illuminate\Support\Facades\Storage::disk('local');
+
+    if (!$storage->exists($path)) {
+        abort(404);
+    }
+
+    $mimeType = $storage->mimeType($path);
+
+    if (!in_array($mimeType, ['application/pdf', 'image/jpeg', 'image/png'])) {
+        abort(404);
+    }
+
+    return response($storage->get($path), 200)
+        ->header('Content-Type', $mimeType)
+        ->header('Content-Disposition', 'inline');
 }
 }
