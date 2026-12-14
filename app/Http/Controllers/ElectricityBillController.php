@@ -96,10 +96,6 @@ class ElectricityBillController extends Controller
     } catch (\Throwable $e) {
         report($e);
 
-        return response()->view('bills.error', [
-            'debugError' => $e->getMessage(),
-        ], 503);
-
         if ($path) {
             \Illuminate\Support\Facades\Storage::disk('local')->delete($path);
         }
