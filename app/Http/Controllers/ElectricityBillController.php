@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\UploadBillRequest;
+use Illuminate\Http\Request;
+use App\Services\AI\GeminiExtractionService;
+use App\Http\Requests\SubmitContractRequest;
+
+
+class ElectricityBillController extends Controller
+{
+    public function index()
+    {
+        return view('bills.upload');
+    }
+
+  public function submit(SubmitContractRequest $request)
+{
+    $data = $request->validated();
+
+    session()->forget([
+        'bill_file_path',
+        'bill_mime_type',
+    ]);
+
+    return view('bills.submitted', [
+        'data' => $data,
+    ]);
+}
+
+   public function review()
+{
+    return view('bills.review', [
+        'data' => [],
+        'filePath' => session('bill_file_path'),
+        'mimeType' => session('bill_mime_type'),
+    ]);
+}
+
+
+    
+    public function validateFields(Request $request)
+{
+    $validator = \Illuminate\Support\Facades\Validator::make(
+        $request->all(),
+        [
+            'full_name' => ['required', 'string', 'max:255'],
+            'address' => ['required', 'string', 'max:255'],
+            'postal_code' => ['required', 'string', 'max:20'],
+            'city' => ['required', 'string', 'max:255'],
+            'supply_number' => ['required', 'string', 'max:50'],
+        ]
+    );
+
+    return response()->json([
+        'valid' => !$validator->fails(),
+        'errors' => $validator->errors(),
+    ]);
+}
+
+
+
+    public function upload(
+    UploadBillRequest $request,
+    GeminiExtractionService $gemini,
+) {
+    $file = $request->file('bill');
+    $path = $file->store('bills', 'local');
+    $mimeType = $file->getMimeType();
+
+    try {
+        $result = $gemini->extract($path);
+
+        session([
+            'bill_file_path' => $path,
+            'bill_mime_type' => $mimeType,
+        ]);
+
+        return view('bills.review', [
+            'data' => $result['data'],
+            'confidence' => $result['confidence'],
+            'usage' => $result['usage'],
+            'filePath' => $path,
+            'mimeType' => $mimeType,
+            'coordinates' => $result['coordinates'],
+        ]);
+
+    } catch (\Throwable $e) {
+        report($e);
+
+        \Illuminate\Support\Facades\Storage::disk('local')->delete($path);
+
+        return response()->view('bills.error', [], 503);
+    }
+}
+
+public function preview(string $filename)
+{
+    $path = 'bills/' . basename($filename);
+
+    if (!\Illuminate\Support\Facades\Storage::disk('local')->exists($path)) {
+        abort(404);
+    }
+
+    $mimeType = \Illuminate\Support\Facades\Storage::disk('local')->mimeType($path);
+
+    if (!in_array($mimeType, ['application/pdf', 'image/jpeg', 'image/png'])) {
+        abort(404);
+    }
+
+    return response()->file(
+        \Illuminate\Support\Facades\Storage::disk('local')->path($path),
+        [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => 'inline',
+        ]
+    );
+}
+}
