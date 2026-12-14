@@ -134,9 +134,11 @@
 
                 <!-- Validation Error -->
                 @error('bill')
-                    <p class="text-red-500 text-sm mb-4">
-                        {{ $message }}
-                    </p>
+                    <div class="text-red-500 text-sm mb-4">
+                        <p><strong>Upload Error:</strong></p>
+                        <p>{{ $message }}</p>
+                        <p class="text-xs mt-1">Error details: {{ $errors->first('bill') }}</p>
+                    </div>
                 @enderror
 
                 <!-- Submit Button -->
