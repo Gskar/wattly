@@ -19,7 +19,7 @@ RUN apt-get update && apt-get install -y \
     libonig-dev \
     unzip \
     && docker-php-ext-install pdo_sqlite mbstring \
-    && a2enmod rewrite \
+    && a2enmod rewrite mime \
     && rm -rf /var/lib/apt/lists/*
 
 # PHP upload limits
