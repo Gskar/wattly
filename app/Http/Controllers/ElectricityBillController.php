@@ -135,9 +135,16 @@ public function preview(string $filename)
     )->headers->get('Content-Type'),
 ]);
 
+$content = $storage->get($path);
+
+\Illuminate\Support\Facades\Log::info('Stored image signature', [
+    'first_bytes' => bin2hex(substr($content, 0, 16)),
+    'size' => strlen($content),
+]);
+
     $response = response()->stream(
     function () use ($storage, $path) {
-        echo $storage->get($path);
+        echo $content;
     },
     200,
     [
