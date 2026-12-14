@@ -65,11 +65,18 @@ class ElectricityBillController extends Controller
     UploadBillRequest $request,
     GeminiExtractionService $gemini,
 ) {
-    $file = $request->file('bill');
-    $path = $file->store('bills', 'local');
-    $mimeType = $file->getMimeType();
+    $path = null;
 
     try {
+        $file = $request->file('bill');
+        $path = $file->store('bills', 'local');
+
+        if (!$path) {
+            throw new \RuntimeException('Failed to store uploaded bill.');
+        }
+
+        $mimeType = $file->getMimeType();
+
         $result = $gemini->extract($path);
 
         session([
@@ -89,7 +96,9 @@ class ElectricityBillController extends Controller
     } catch (\Throwable $e) {
         report($e);
 
-        \Illuminate\Support\Facades\Storage::disk('local')->delete($path);
+        if ($path) {
+            \Illuminate\Support\Facades\Storage::disk('local')->delete($path);
+        }
 
         return response()->view('bills.error', [], 503);
     }
