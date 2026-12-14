@@ -103,50 +103,40 @@ class ElectricityBillController extends Controller
     }
 
     public function preview(string $filename)
-    {
-        $path = 'bills/' . basename($filename);
+{
+    $path = 'bills/' . basename($filename);
 
-        $storage = Storage::disk('local');
+    $storage = Storage::disk('local');
 
-        if (!$storage->exists($path)) {
-            abort(404);
-        }
-
-        $mimeType = $storage->mimeType($path);
-
-        if (!in_array($mimeType, [
-            'application/pdf',
-            'image/jpeg',
-            'image/png',
-        ])) {
-            abort(404);
-        }
-
-        $content = $storage->get($path);
-
-        $response = response()->stream(
-            function () use ($content, $mimeType) {
-    header('Content-Type: ' . $mimeType, true);
-
-    Log::info('PHP headers at stream time', [
-        'headers' => headers_list(),
-    ]);
-
-    echo $content;
-},
-            200,
-            [
-                'Content-Type' => $mimeType,
-                'Content-Disposition' => 'inline',
-                'X-Content-Type-Options' => 'nosniff',
-                'Cache-Control' => 'no-store',
-            ]
-        );
-
-        Log::info('Actual preview response headers', [
-            'headers' => $response->headers->all(),
-        ]);
-
-        return $response;
+    if (!$storage->exists($path)) {
+        abort(404);
     }
+
+    $mimeType = $storage->mimeType($path);
+
+    if (!in_array($mimeType, [
+        'application/pdf',
+        'image/jpeg',
+        'image/png',
+    ])) {
+        abort(404);
+    }
+
+    $content = $storage->get($path);
+
+    $response = response()->stream(
+        function () use ($content) {
+            echo $content;
+        },
+        200,
+        [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => 'inline',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'no-store',
+        ]
+    );
+
+    return $response;
+}
 }
