@@ -8,7 +8,7 @@ use App\Services\AI\GeminiExtractionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Log;
+
 
 class ElectricityBillController extends Controller
 {
@@ -124,7 +124,7 @@ class ElectricityBillController extends Controller
 
     $content = $storage->get($path);
 
-    $response = response()->stream(
+    return response()->stream(
         function () use ($content) {
             echo $content;
         },
@@ -136,7 +136,5 @@ class ElectricityBillController extends Controller
             'Cache-Control' => 'no-store',
         ]
     );
-
-    return $response;
 }
 }
