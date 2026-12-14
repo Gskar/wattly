@@ -126,6 +126,15 @@ public function preview(string $filename)
         'path' => $path,
     ]);
 
+    \Illuminate\Support\Facades\Log::info('Preview MIME check', [
+    'mime' => $mimeType,
+    'response_content_type' => response()->stream(
+        fn () => null,
+        200,
+        ['Content-Type' => $mimeType]
+    )->headers->get('Content-Type'),
+]);
+
     return response()->stream(
     function () use ($storage, $path) {
         echo $storage->get($path);
