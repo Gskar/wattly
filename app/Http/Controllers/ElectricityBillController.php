@@ -125,13 +125,15 @@ class ElectricityBillController extends Controller
         $content = $storage->get($path);
 
         $response = response()->stream(
-            function () use ($content) {
-                Log::info('PHP headers at stream time', [
-                    'headers' => headers_list(),
-                ]);
+            function () use ($content, $mimeType) {
+    header('Content-Type: ' . $mimeType, true);
 
-                echo $content;
-            },
+    Log::info('PHP headers at stream time', [
+        'headers' => headers_list(),
+    ]);
+
+    echo $content;
+},
             200,
             [
                 'Content-Type' => $mimeType,
