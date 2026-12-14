@@ -120,11 +120,11 @@ public function preview(string $filename)
         abort(404);
     }
 
-    \Illuminate\Support\Facades\Log::info('Preview response debug', [
-    'mimeType' => $mimeType,
-    'contentType' => 'image/jpeg',
-    'path' => $path,
-]);
+   \Illuminate\Support\Facades\Log::info('Preview response debug', [
+        'mimeType' => $mimeType,
+        'contentType' => $mimeType,
+        'path' => $path,
+    ]);
 
     return response($storage->get($path), 200)
         ->header('Content-Type', $mimeType)
