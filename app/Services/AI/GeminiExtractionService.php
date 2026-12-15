@@ -127,6 +127,13 @@ PROMPT;
         $inputTokens = $result['usageMetadata']['promptTokenCount'] ?? 0;
         $outputTokens = $result['usageMetadata']['candidatesTokenCount'] ?? 0;
 
+        Log::info('Gemini extraction usage', [
+            'model' => $model,
+            'response_time_ms' => round($responseTime, 2),
+            'input_tokens' => $inputTokens,
+            'output_tokens' => $outputTokens,
+        ]);
+
         return [
             'data' => $data,
             'confidence' => $confidence,
