@@ -1,0 +1,43 @@
+
+{
+  "model": "gemini-3.5-flash-lite",
+  "pricing": {
+    "input_usd_per_1m_tokens": 0.30,
+    "output_usd_per_1m_tokens": 2.50,
+    "exchange_rate_usd_per_eur": 1.0754,
+    "exchange_rate_date": "2026-12-14"
+  },
+  "results": [
+    {
+      "bill": 1,
+      "response_time_ms": 2808.54,
+      "input_tokens": 1557,
+      "output_tokens": 179,
+      "cost_usd": 0.00091460,
+      "cost_eur": 0.00085047
+    },
+    {
+      "bill": 2,
+      "response_time_ms": 3985.89,
+      "input_tokens": 1557,
+      "output_tokens": 180,
+      "cost_usd": 0.00091710,
+      "cost_eur": 0.00085280
+    },
+    {
+      "bill": 3,
+      "response_time_ms": 9377.60,
+      "input_tokens": 2089,
+      "output_tokens": 192,
+      "cost_usd": 0.00110670,
+      "cost_eur": 0.00102911
+    }
+  ],
+  "summary": {
+    "total_input_tokens": 5203,
+    "total_output_tokens": 551,
+    "total_cost_usd": 0.00293840,
+    "total_cost_eur": 0.00273238,
+    "average_response_time_ms": 5390.68
+  }
+}
