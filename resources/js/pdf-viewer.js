@@ -4,7 +4,6 @@ import pdfWorker from 'pdfjs-dist/build/pdf.worker.mjs?url';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
-let currentZoom = 1;
 let pdfContainer = null;
 
 export async function renderPdf(url, container) {
@@ -17,7 +16,6 @@ export async function renderPdf(url, container) {
     }
 
     pdfContainer = container;
-    currentZoom = 1;
 
     const loadingTask = pdfjsLib.getDocument({
         url: url,
@@ -64,7 +62,7 @@ export function setPdfZoom(zoom) {
         return;
     }
 
-    currentZoom = Math.min(3, Math.max(0.5, zoom));
+    const currentZoom = Math.min(3, Math.max(0.5, zoom));
 
     const pages = pdfContainer.querySelectorAll('[data-page]');
 
@@ -73,4 +71,5 @@ export function setPdfZoom(zoom) {
     });
 }
 
+window.renderPdf = renderPdf;
 window.setPdfZoom = setPdfZoom;

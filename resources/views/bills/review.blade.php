@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="el">
 <head>
@@ -262,19 +261,56 @@
         const previewUrl = @json(route('bills.preview', basename($filePath)));
         const mimeType = @json($mimeType);
 
-        // PDF rendering
-        document.addEventListener('DOMContentLoaded', async () => {
-            if (mimeType === 'application/pdf') {
-                const pdfContainer = document.getElementById('pdfPreviewContainer');
+        
 
-                try {
-                    await window.renderPdf(previewUrl, pdfContainer);
-                } catch (error) {
-                    console.error('PDF rendering error:', error);
-                    pdfContainer.textContent = 'Δεν ήταν δυνατή η εμφάνιση του PDF.';
-                }
+        // PDF rendering and zoom controls
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (mimeType !== 'application/pdf') {
+                return;
+            }
+
+            const pdfContainer = document.getElementById('pdfPreviewContainer');
+
+            const zoomIn = document.getElementById('zoomIn');
+            const zoomOut = document.getElementById('zoomOut');
+            const zoomReset = document.getElementById('zoomReset');
+            const zoomPercentage = document.getElementById('zoomPercentage');
+
+            let currentZoom = 1;
+            const minZoom = 0.5;
+            const maxZoom = 3;
+            const zoomStep = 0.1;
+
+            function applyZoom() {
+                window.setPdfZoom(currentZoom);
+                zoomPercentage.textContent = `${Math.round(currentZoom * 100)}%`;
+            }
+
+            try {
+                await window.renderPdf(previewUrl, pdfContainer);
+                applyZoom();
+
+                zoomIn.addEventListener('click', () => {
+                    currentZoom = Math.min(maxZoom, currentZoom + zoomStep);
+                    applyZoom();
+                });
+
+                zoomOut.addEventListener('click', () => {
+                    currentZoom = Math.max(minZoom, currentZoom - zoomStep);
+                    applyZoom();
+                });
+
+                zoomReset.addEventListener('click', () => {
+                    currentZoom = 1;
+                    applyZoom();
+                });
+
+            } catch (error) {
+                console.error('PDF rendering error:', error);
+                pdfContainer.textContent = 'Δεν ήταν δυνατή η εμφάνιση του PDF.';
             }
         });
+
 
         // Preview toggle
         const layoutWrapper = document.getElementById('layoutWrapper');
